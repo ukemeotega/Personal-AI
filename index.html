@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>OTEGA STUDY AI - Offline</title>
+  <style>
+    body { font-family: Arial; background: darkred; text-align: center; padding: 15px; margin: 0; }
+    h1 { color: gold; margin: 5px; }
+    .sub { color: white; font-size: 14px; }
+    #chatBox { background: white; padding: 15px; border-radius: 15px; text-align: left; min-height: 250px; max-height: 400px; overflow-y: auto; margin: 15px 0; }
+    .btns button { background: gold; border: none; padding: 8px 12px; border-radius: 20px; margin: 3px; font-weight: bold; }
+    input { width: 88%; padding: 12px; border-radius: 10px; border: none; }
+    .send { background: gold; padding: 12px 20px; border: none; border-radius: 10px; font-weight: bold; margin-top: 10px; width: 95%; }
+  </style>
+</head>
+<body>
+
+<h1>OTEGA STUDY AI 📚</h1>
+<p class="sub">Offline Assignment Helper - Download once, use anytime, no data needed</p>
+
+<div class="btns">
+  <button onclick="quickAsk('Help me with Maths')">Maths</button>
+  <button onclick="quickAsk('Help me with English')">English</button>
+  <button onclick="quickAsk('Help me with Science')">Science</button>
+  <button onclick="quickAsk('Help me with Social Studies')">Social Studies</button>
+  <button onclick="quickAsk('Give me quiz')">Quiz Me</button>
+  <button onclick="quickAsk('Summarize for me')">Summarize</button>
+</div>
+
+<div id="chatBox">
+  <b>STUDY AI:</b> Hello Otega! I be your offline study guy. I fit help you with assignment anytime.<br><br>
+  <b>Try:</b><br>
+    - Type maths like <i>12 x 8</i> or <i>50 / 5</i><br>
+    - Type <i>meaning of photosynthesis</i><br>
+    - Type <i>summarize:</i> + your note<br>
+    - Type <i>quiz me</i> make I test you<br>
+    - Type <i>explain:</i> + anything you no understand
+</div>
+
+<input type="text" id="userInput" placeholder="Type assignment question here... e.g. 12 x 8, meaning of democracy">
+<br>
+<button class="send" onclick="askStudy()">Ask Study AI</button>
+
+<script>
+let quizQuestions = [
+  {q: "What is 7 x 8 ?", a: "56"},
+  {q: "What is the capital of Nigeria?", a: "Abuja"},
+  {q: "What is H2O?", a: "Water"},
+  {q: "What is 100 / 4 ?", a: "25"},
+  {q: "Who wrote 'Things Fall Apart'?", a: "Chinua Achebe"},
+  {q: "What is the past tense of 'go'?", a: "went"},
+  {q: "What planet do we live on?", a: "Earth"},
+  {q: "What is 15 + 27 ?", a: "42"}
+];
+let currentQuiz = null;
+
+function quickAsk(text) {
+  document.getElementById("userInput").value = text;
+  askStudy();
+}
+
+function askStudy() {
+  let input = document.getElementById("userInput").value.trim();
+  if(input === "") return;
+  let low = input.toLowerCase();
+  let chat = document.getElementById("chatBox");
+  let answer = "";
+
+  // 1. IF NA QUIZ ANSWER
+  if (currentQuiz && !low.includes("quiz")) {
+    if (low.includes(currentQuiz.a.toLowerCase())) {
+      answer = "Correct! ✅ Na " + currentQuiz.a + ". You sabi book! Next one? Type 'quiz me' again.";
+    } else {
+      answer = "Not quite. Try again. Hint: Answer start with '" + currentQuiz.a.charAt(0) + "'. The question na: " + currentQuiz.q;
+    }
+    currentQuiz = null;
+    chat.innerHTML += "<br><br><b>You:</b> " + input + "<br><b>STUDY AI:</b> " + answer;
+    document.getElementById("userInput").value = "";
+    return;
+  }
+
+  // 2. QUIZ MODE
+  if (low.includes("quiz")) {
+    currentQuiz = quizQuestions[Math.floor(Math.random() * quizQuestions.length)];
+    answer = "Quiz Time! 📝 <br><b>Question:</b> " + currentQuiz.q + "<br>Type your answer.";
+  }
+  // 3. MATHS - Solve any + - * / x
+  else if (low.match(/[0-9]/) && (low.includes("+") || low.includes("-") || low.includes("*") || low.includes("/") || low.includes("x"))) {
+    try {
+      let expr = low.replace("what is", "").replace("calculate", "").replace("solve", "").replace("x", "*").replace("?", "");
+      let result = eval(expr);
+      answer = "Maths solved 🧮<br><b>" + input + " = " + result + "</b><br>Step: You just do the operation. If na BODMAS, do Bracket first, then Of, Division, Multiplication, Addition, Subtraction.";
+    } catch(e) { answer = "That maths confuse me. Try like: 12 x 8"; }
+  }
+  // 4. SUMMARIZE
+  else if (low.startsWith("summarize:")) {
+    let text = input.substring(10);
+    let sentences = text.split(".");
+    answer = "Summary for you ✍️:<br><b>Main point:</b> " + sentences[0] + ".<br><b>In short:</b> This text dey talk about " + sentences[0].split(" ").slice(0,5).join(" ") + "...<br>Tip: For assignment, write am in your own words, no copy word for word.";
+  }
+  // 5. EXPLAIN
+  else if (low.startsWith("explain:")) {
+    let topic = low.replace("explain:", "");
+    answer = getExplanation(topic);
+  }
+  // 6. DICTIONARY / MEANING
+  else if (low.includes("meaning of") || low.includes("what is") || low.includes("define")) {
+    let topic = low.replace("meaning of", "").replace("what is", "").replace("define", "").replace("?", "").trim();
+    answer = getExplanation(topic);
+  }
+  // 7. SUBJECT HELP
+  else if (low.includes("maths") || low.includes("math")) {
+    answer = "Maths help! 📐<br>What you need?<br>1. Type maths like <b>12 x 8</b> make I solve am<br>2. Type <b>explain: fraction</b><br>3. Type <b>quiz me</b> make I test you";
+  }
+  else if (low.includes("english")) {
+    answer = "English help! ✍️<br>Try:<br>- Type <b>meaning of [word]</b><br>- Type <b>explain: noun</b> or <b>explain: verb</b><br>- Type <b>summarize: [your paragraph]</b>";
+  }
+  else if (low.includes("science")) {
+    answer = "Science help! 🔬<br>Try:<br>- <b>explain: photosynthesis</b><br>- <b>explain: gravity</b><br>- <b>explain: water cycle</b>";
+  }
+  else if (low.includes("social") || low.includes("government") || low.includes("history")) {
+    answer = "Social Studies help! 🌍<br>Try:<br>- <b>explain: democracy</b><br>- <b>explain: nigeria</b><br>- <b>explain: constitution</b>";
+  }
+  // 8. MOTIVATION FOR ASSIGNMENT
+  else if (low.includes("tired") || low.includes("hard") || low.includes("difficult") || low.includes("can't")) {
+    answer = "I know assignment fit hard sometimes, Otega. But you go do am. Break am small small: Do 1 question, rest 2 mins, do next. You don already build website, assignment na small thing for you. Which subject e be? Tell me make I help you.";
+  }
+  else if (low.includes("hello") || low.includes("hi")) {
+    answer = "Hello boss! 👋 Wetin assignment you get today? Type subject or type your question direct.";
+  }
+  else {
+    answer = "I fit help you with that. Try this format:<br>- For meaning: <b>meaning of [word]</b><br>- For explain: <b>explain: [topic]</b><br>- For maths: <b>type the maths e.g. 20 + 15</b><br>- For summary: <b>summarize: [paste your note]</b>";
+  }
+
+  chat.innerHTML += "<br><br><b>You:</b> " + input + "<br><b>STUDY AI:</b> " + answer;
+  document.getElementById("userInput").value = "";
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function getExplanation(topic) {
+  topic = topic.trim();
+  let bank = {
+    "photosynthesis": "Photosynthesis na how plant dey make their own food. Plant use sunlight + water + carbon dioxide to make sugar (food) + oxygen. Na why plant dey green and why we dey breathe oxygen. 🌿",
+    "gravity": "Gravity na force wey dey pull everything go down to earth. Na why if you throw ball up, e go come down. Isaac Newton discover am. 🌍",
+    "democracy": "Democracy na government by the people. People vote to choose their leaders. Nigeria na democracy. Key words: voting, freedom, election. 🗳️",
+    "noun": "Noun na naming word. E dey name person, place, animal or thing. Example: Otega, Lagos, Dog, Book. 📖",
+    "verb": "Verb na action word / doing word. Example: run, eat, read, build. Otega dey BUILD website - 'build' na verb. 🏃",
+    "adjective": "Adjective na word wey dey describe noun. Example: Big house, Fine boy, Red car. 'Fine' dey describe boy. 🎨",
+    "fraction": "Fraction na part of a whole. Example: 1/2 means 1 out of 2 parts. If you cut orange into 2, take 1, you get 1/2. 🍊",
+    "water cycle": "Water Cycle: Sun heat water -> Water become vapour (evaporation) -> Vapour go sky become cloud (condensation) -> Rain fall down (precipitation). E dey repeat. ☁️🌧️",
+    "nigeria": "Nigeria na country for West Africa. Capital na Abuja. Largest city na Lagos. We get over 200 million people, 36 states + FCT. Green White Green na our flag. 🇳🇬",
+    "constitution": "Constitution na the main law book of a country. E dey tell how government go work and wetin be citizen rights. Nigeria constitution na 1999 Constitution. 📜"
+  };
+  if (bank[topic]) return bank[topic];
+  return "Okay, <b>" + topic + "</b>: I never get full note for am yet for offline mode, but here na how to answer am for assignment:<br>1. <b>Define am:</b> What be " + topic + " in one sentence?<br>2. <b>Give example:</b> Give 2 examples<br>3. <b>Why e important:</b> Why e matter for our life?<br><br>If you teach me the answer, I go remember am next time. But no copy everything word-for-word for assignment — write am in your own words, teacher go like am pass.";
+}
+</script>
+
+</body>
+  </html>
